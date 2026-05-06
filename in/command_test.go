@@ -225,15 +225,13 @@ var _ = Describe("In Command", func() {
 					Ω(response.Version.Path).Should(Equal("files/a-file-1.3"))
 				})
 
-				It("has metadata about the file", func() {
+				It("has metadata about the file without URL when not private", func() {
 					response, err := command.Run(destDir, request)
 					Ω(err).ShouldNot(HaveOccurred())
 
+					Ω(response.Metadata).Should(HaveLen(1))
 					Ω(response.Metadata[0].Name).Should(Equal("filename"))
 					Ω(response.Metadata[0].Value).Should(Equal("a-file-1.3"))
-
-					Ω(response.Metadata[1].Name).Should(Equal("url"))
-					Ω(response.Metadata[1].Value).Should(Equal("http://google.com"))
 				})
 
 				Context("when the output is private", func() {
@@ -241,12 +239,13 @@ var _ = Describe("In Command", func() {
 						request.Source.Private = true
 					})
 
-					It("doesn't include the URL in the metadata", func() {
+					It("includes the presigned URL in the metadata", func() {
 						response, err := command.Run(destDir, request)
 						Ω(err).ShouldNot(HaveOccurred())
 
-						Ω(response.Metadata).Should(HaveLen(1))
-						Ω(response.Metadata[0].Name).ShouldNot(Equal("url"))
+						Ω(response.Metadata).Should(HaveLen(2))
+						Ω(response.Metadata[1].Name).Should(Equal("url"))
+						Ω(response.Metadata[1].Value).Should(Equal("http://google.com"))
 					})
 				})
 			})
