@@ -218,7 +218,7 @@ func (command *Command) metadata(remotePath string, private bool, url string) []
 		},
 	}
 
-	if url != "" && !private {
+	if url != "" && private {
 		metadata = append(metadata, s3resource.MetadataPair{
 			Name:  "url",
 			Value: url,
